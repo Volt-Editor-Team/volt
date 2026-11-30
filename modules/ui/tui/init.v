@@ -1,6 +1,8 @@
 module tui
 
 import core.controller as ctl
+import util.constants { UserInput }
+
 import term.ui as t
 
 pub fn get_tui(x voidptr) &TuiApp {
@@ -26,6 +28,9 @@ pub fn TuiApp.new(core voidptr) &TuiApp {
 pub fn (mut tui_app TuiApp) initialize_tui(core voidptr) {
 	tui_app.core = core
 	app := ctl.get_app(core)
+	app.mtx.rlock()
+	defer { app.mtx.runlock() }
+
 	tui_app.theme = TuiTheme.new(app.theme)
 	tui_app.tui = t.init(
 		init_fn:        redraw_loop
@@ -42,6 +47,8 @@ pub fn event_wrapper(e &t.Event, x voidptr) {
 	if e.typ == .key_down {
 		mut tui_app := get_tui(x)
 		mut app := ctl.get_app(tui_app.core)
+		app.mtx.lock()
+
 		mut buf := &app.buffers[app.active_buffer]
 
 		// handle menu toggle regardless
@@ -57,17 +64,18 @@ pub fn event_wrapper(e &t.Event, x voidptr) {
 			}
 		}
 
+		app.mtx.unlock()
 		// if not menu toggle, send to event loop
 		event_type := convert_event_type(e.typ)
 		key_code := convert_key_code(e.code)
 		modifier := convert_modifier(e.modifiers)
-		input := ctl.UserInput{
+		input := UserInput{
 			mod:  modifier
 			e:    event_type
 			code: key_code
 		}
 
 		ctl.event_loop(input, tui_app.core)
-		buf.needs_render = true
+		// buf.needs_render = true
 	}
 }

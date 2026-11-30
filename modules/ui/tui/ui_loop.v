@@ -7,6 +7,8 @@ fn redraw_loop(x voidptr) {
 	mut tui_app := get_tui(x)
 	mut ctx := tui_app.tui
 	mut app := controller.get_app(tui_app.core)
+	app.mtx.rlock()
+	defer { app.mtx.runlock() }
 
 	// relavent info for rendering
 	mut view := &app.viewport

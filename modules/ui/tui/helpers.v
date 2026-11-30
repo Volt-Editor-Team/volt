@@ -1,9 +1,9 @@
 module tui
 
-import core.controller as ctl
 import term.ui as t
+import util.constants as c
 
-pub fn convert_modifier(e t.Modifiers) ctl.Modifier {
+pub fn convert_modifier(e t.Modifiers) c.Modifier {
 	return match e {
 		.ctrl { .ctrl }
 		.shift { .shift }
@@ -12,7 +12,7 @@ pub fn convert_modifier(e t.Modifiers) ctl.Modifier {
 	}
 }
 
-fn convert_event_type(e t.EventType) ctl.EventType {
+fn convert_event_type(e t.EventType) c.EventType {
 	return match e {
 		.unknown { .unknown }
 		.mouse_down { .mouse_down }
@@ -26,7 +26,7 @@ fn convert_event_type(e t.EventType) ctl.EventType {
 	}
 }
 
-fn convert_key_code(k t.KeyCode) ctl.KeyCode {
+fn convert_key_code(k t.KeyCode) c.KeyCode {
 	return match k {
 		.null { .null }
 		.tab { .tab }

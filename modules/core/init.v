@@ -5,11 +5,15 @@ import buffer { Buffer }
 import viewport { Viewport }
 import ui { ColorScheme }
 import os
+import sync
+import util.constants { UserInput }
 
 pub struct App {
 pub mut:
+	mtx sync.RwMutex
 	working_dir   string
 	buffers       []Buffer
+	event_chan chan UserInput
 	swap_map      map[int]Buffer
 	active_buffer int
 	// prev_mode     Mode
@@ -23,6 +27,10 @@ pub mut:
 
 pub fn App.new(width int, height int) &App {
 	mut app := &App{}
+
+	app.mtx = sync.new_rwmutex()
+	app.mtx.lock()
+	defer { app.mtx.unlock() }
 
 	app.working_dir = os.abs_path('.')
 

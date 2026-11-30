@@ -5,6 +5,8 @@ import math
 import time
 import events
 
+import util.constants { Modifier, EventType, KeyCode}
+
 pub fn handle_insert_mode_event(x voidptr, mod Modifier, event EventType, key KeyCode) {
 	mut app := get_app(x)
 	mut buf := &app.buffers[app.active_buffer]
