@@ -1,6 +1,7 @@
 module fs
 
 import os
+import runtime
 
 pub enum Encoding {
 	utf8
@@ -36,9 +37,55 @@ pub fn detect_data_encoding(data []u8) Encoding {
 }
 
 fn decode_utf16le(data []u8) []rune {
-	mut runes := []rune{cap: (data.len / 2) * 3}
-	mut i := 2 // skip 0xFF 0xFE BOM
+	mut idx := 2 // skip 0xFF 0xFE BOM
 
+	if data.len < 65536 {
+		return decode_utf16le_bytes_to_runes(data[idx..])
+	}
+
+	num_threads := runtime.nr_jobs()
+
+	mut chunk_size := (data.len - idx) / num_threads
+	chunk_size += chunk_size & 1
+	if chunk_size < 2 {
+		chunk_size = 2
+	}
+
+	mut threads := []thread []rune{}
+	for i in 0..num_threads {
+		if idx >= data.len {
+			break
+		}
+
+		mut end := if i == num_threads - 1 { data.len } else { idx + chunk_size }
+		if end > data.len {
+			end = data.len
+		}
+		if end < data.len && (end & 1) != 0 {
+			end++
+		}
+
+		if end >= idx + 2 && end + 2 <= data.len {
+			last_unit := u16(data[end - 2]) | (u16(data[end - 1]) << 8)
+			if last_unit >= 0xD800 && last_unit <= 0xDBFF {
+				end += 2
+			}
+		}
+
+		threads << spawn decode_utf16le_bytes_to_runes(data[idx..end])
+		idx = end
+	}
+
+	mut result := []rune{cap: (data.len / 2) * 3}
+	for t in threads {
+		result << t.wait()
+	}
+	return result
+}
+
+fn decode_utf16le_bytes_to_runes(data []u8) []rune {
+	mut runes := []rune{cap: (data.len / 2) * 3}
+	mut i := 0
 	for i + 1 < data.len {
 		low := u16(data[i])
 		high := u16(data[i + 1])
@@ -127,61 +174,147 @@ fn load_text_file(path string) []rune {
 			'UTF-16 BE not implemented yet'.runes()
 		}
 		.utf8 {
-			(os.read_file(path) or { '' }).runes().filter(it != `\r`)
+			text := os.read_file(path) or { '' }
+
+			if text.len < 65536 {
+				return text.runes().filter(it != `\r`)
+			}
+
+			num_threads := runtime.nr_jobs()
+			chunk_size := text.len / num_threads
+			mut start := 0
+			mut threads := []thread []rune{}
+
+			for i in 0..num_threads {
+				if start >= text.len {
+					break
+				}
+
+				mut end := if i == num_threads - 1 { text.len } else { start + chunk_size }
+
+				threads << spawn convert_strings_to_runes(text[start..end])
+
+				start = if end < text.len { end + 1 } else { text.len }
+			}
+
+			mut result := []rune{cap: 1024}
+
+			for t in threads {
+				result << t.wait()
+			}
+
+			if text.len > 0 && text[text.len - 1] == `\n` {
+				result << []rune{}
+			}
+
+			return result
 		}
 	}
 }
 
 fn load_text_string_lines(path string) []string {
-	bytes := os.read_bytes(path) or { [] }
-
-	encoding := detect_data_encoding(bytes)
+	// encoding := detect_data_encoding(bytes)
+	encoding := detect_encoding(path)
 
 	return match encoding {
 		.utf16le {
-			decode_utf16le(bytes).string().split_into_lines()
+			decode_utf16le(os.read_bytes(path) or { [] }).string().split_into_lines()
 		}
 		.utf16be {
 			['UTF-16 BE not implemented yet']
 		}
 		.utf8 {
-			bytes.bytestr().split_into_lines()
+			text := os.read_file(path) or { '' }
+			if text.len < 65536 {
+				return text.split_into_lines()
+			}
+
+			num_threads := runtime.nr_jobs()
+			chunk_size := text.len / num_threads
+			mut start := 0
+			mut threads := []thread []string{}
+
+			for i in 0..num_threads {
+				if start >= text.len {
+					break
+				}
+
+				mut end := if i == num_threads - 1 { text.len } else { start + chunk_size }
+
+				for end < text.len && text[end] != `\n` {
+					end++
+				}
+
+				threads << spawn convert_string_to_string_lines(text[start..end])
+
+				start = if end < text.len { end + 1 } else { text.len }
+			}
+
+			mut result := []string{cap: 1024}
+
+			for t in threads {
+				result << t.wait()
+			}
+
+			if text.len > 0 && text[text.len - 1] == `\n` {
+				result << []string{}
+			}
+
+			return result
 		}
 	}
 }
 
+fn convert_string_to_string_lines(text string) []string {
+	return text.split_into_lines()
+}
+
+fn convert_strings_to_runes(text string) []rune {
+	return text.runes()
+}
+
+fn convert_lines_to_rune_lines(lines []string) [][]rune {
+	mut res := [][]rune{len: lines.len}
+	for i, line in lines {
+		res[i] = line.runes()
+	}
+	return res
+}
+
 fn load_text_rune_lines(path string) [][]rune {
 	encoding := detect_encoding(path)
+	bytes := os.read_bytes(path) or { [] }
 
 	return match encoding {
 		.utf16le {
-			// mut all_runes := decode_utf16le(os.read_bytes(path) or { [] })
-			// mut lines := [][]rune{}
-			// mut cur_line := []rune{cap: 200}
-
-			// for ch in all_runes {
-			// 	if ch == `\r` {
-			// 		continue
-			// 	} else if ch == `\n` {
-			// 		lines << cur_line
-			// 		cur_line.clear()
-			// 	} else {
-			// 		cur_line << ch
-			// 	}
-			// }
-
-			// if cur_line.len > 0 {
-			// 	lines << cur_line
-			// }
-
-			// lines
-			decode_utf16le_rune_list(os.read_bytes(path) or { [] })
+			decode_utf16le_rune_list(bytes)
 		}
 		.utf16be {
 			['UTF-16 BE not implemented yet'.runes()]
 		}
 		.utf8 {
-			(os.read_lines(path) or { [''] }).map(it.runes())
+			lines := bytes.bytestr().split_into_lines()
+
+			if lines.len < 2000 {
+				return lines.map(it.runes())
+			}
+
+			num_threads := runtime.nr_jobs()
+			chunk_size := (lines.len + num_threads - 1) / num_threads
+
+			mut threads := []thread [][]rune{}
+			for i := 0; i < lines.len; i += chunk_size {
+				end := if i + chunk_size < lines.len { i + chunk_size } else { lines.len }
+				threads << spawn convert_lines_to_rune_lines(lines[i..end])
+			}
+
+			mut result := [][]rune{cap: lines.len}
+
+			for t in threads {
+				result << t.wait()
+			}
+
+			return result
 		}
 	}
 }
