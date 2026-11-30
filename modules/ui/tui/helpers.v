@@ -21,6 +21,7 @@ fn convert_event_type(e t.EventType) ctl.EventType {
 		.mouse_drag { .mouse_drag }
 		.mouse_scroll { .mouse_scroll }
 		.key_down { .key_down }
+		.key_up { .key_up }
 		.resized { .resized }
 	}
 }

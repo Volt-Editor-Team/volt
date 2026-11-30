@@ -3,7 +3,7 @@ module tui
 // import core.controller
 // import term
 
-fn draw_changes(x voidptr) {
+// fn draw_changes(x voidptr) {
 	// width, height := term.get_terminal_size()
 
 	// // get app pointer, terminal size, and clear to prep for updates
@@ -14,4 +14,4 @@ fn draw_changes(x voidptr) {
 	// // relavent info for rendering
 	// mut view := &app.viewport
 	// mut buf := app.buffers[app.active_buffer]
-}
+// }

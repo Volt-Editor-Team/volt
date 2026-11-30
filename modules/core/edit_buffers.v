@@ -104,7 +104,7 @@ pub fn (mut app App) add_stats_buffer() {
 }
 
 pub fn (mut app App) add_help_buffer() {
-	help_path := $embed_file('./src/modules/docs/help.txt').to_string().split_into_lines()
+	help_path := $embed_file('./modules/docs/help.txt').to_string().split_into_lines()
 	app.add_prefilled_buffer(Buffer{
 		name: 'HELP'
 		path: 'HELP DOCUMENTATION'
