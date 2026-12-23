@@ -85,24 +85,6 @@ pub fn handle_normal_mode_event(x voidptr, mod Modifier, event EventType, key Ke
 
 		}
 
-		match key {
-			.f {
-				events.change_mode(mut buf, .search, true)
-			}
-			.space {
-				events.change_mode(mut buf, .menu, true)
-			}
-			.g {
-				events.change_mode(mut buf, .goto, true)
-			}
-			.i {
-				events.change_mode(mut buf, .insert, false)
-			}
-			.colon {
-				events.change_mode(mut buf, .command, false)
-			}
-			else {}
-		}
 	}
 
 	// specific to persistant mode
