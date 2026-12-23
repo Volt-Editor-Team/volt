@@ -3,14 +3,18 @@ normal = {
 	key_down = {
 		shift = {
 			m = "toggle_menu"
+			h = "previous_buffer"
+			l = "next_buffer"
 		}
 		none = {
 			// mode changers
-			i = "change_mode_insert",
-			colon = "change_mode_command",
-			g = "change_mode_goto",
-			f = "change_mode_search",
-			space = "change_mode_menu",
+			i = "change_mode_insert"
+			colon = "change_mode_command"
+			g = "change_mode_goto"
+			f = "change_mode_search"
+			space = "change_mode_menu"
+			//
+			d = "delete_1"
 		}
 	}
 }

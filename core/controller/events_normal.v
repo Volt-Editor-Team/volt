@@ -6,96 +6,17 @@ import util
 import math
 import time
 import events
-
-import util.constants { Modifier, EventType, KeyCode}
+import util.constants { Modifier, EventType, KeyCode }
 
 pub fn handle_normal_mode_event(x voidptr, mod Modifier, event EventType, key KeyCode) {
 	mut app := get_app(x)
 	mut buf := &app.buffers[app.active_buffer]
 	mut view := &app.viewport
-	// global normal mode
-	if event == .key_down {
-		if buf.cmd.command.len > 0 {
-			buf.cmd.command = ''
-		}
-
-		if mod == .shift {
-			if key == .h {
-				view.existing_cursors[app.active_buffer] = view.cursor
-				view.existing_offsets[app.active_buffer] = view.row_offset
-				if app.buffers.len > 1 {
-					if app.active_buffer == 0 {
-						app.active_buffer = app.buffers.len - 1
-					} else {
-						app.active_buffer -= 1
-					}
-				}
-
-				view.row_offset = if view.existing_offsets.keys().contains(app.active_buffer) {
-					view.existing_offsets[app.active_buffer]
-				} else {
-					0
-				}
-				if view.existing_cursors.keys().contains(app.active_buffer) {
-					view.cursor = view.existing_cursors[app.active_buffer]
-				} else {
-					view.cursor.x = 0
-					view.cursor.y = 0
-					view.cursor.flat_index = 0
-					view.cursor.visual_x = 0
-					view.cursor.desired_col = 0
-				}
-
-				view.update_offset(app.buffers[app.active_buffer].buffer)
-				view.fill_visible_lines(app.buffers[app.active_buffer].buffer)
-				buf.needs_render = true
-				return
-			}
-
-			if key == .l {
-				view.existing_cursors[app.active_buffer] = view.cursor
-				view.existing_offsets[app.active_buffer] = view.row_offset
-				if app.buffers.len > 1 {
-					if app.active_buffer == app.buffers.len - 1 {
-						app.active_buffer = 0
-					} else {
-						app.active_buffer += 1
-					}
-				}
-				view.row_offset = if view.existing_offsets.keys().contains(app.active_buffer) {
-					view.existing_offsets[app.active_buffer]
-				} else {
-					0
-				}
-				if view.existing_cursors.keys().contains(app.active_buffer) {
-					view.cursor = view.existing_cursors[app.active_buffer]
-				} else {
-					view.cursor.x = 0
-					view.cursor.y = 0
-					view.cursor.flat_index = 0
-					view.cursor.visual_x = 0
-					view.cursor.desired_col = 0
-				}
-				view.update_offset(app.buffers[app.active_buffer].buffer)
-				view.fill_visible_lines(app.buffers[app.active_buffer].buffer)
-				buf.needs_render = true
-				return
-
-			}
-
-		}
-
-	}
 
 	// specific to persistant mode
 	if buf.p_mode == .default || buf.p_mode == .directory {
 		if event == .key_down {
 			match key {
-				.d {
-					// currently just deletes one character
-					// will need to be changed when selections are supported
-					events.delete_selection(mut buf, mut view, 1)
-				}
 				.l, .right {
 					prev_y := view.cursor.y
 					view.cursor.move_right_buffer(view.visible_lines, view.row_offset,
@@ -199,8 +120,8 @@ pub fn handle_normal_mode_event(x voidptr, mod Modifier, event EventType, key Ke
 						.enter {
 							path := buf.buffer.line_at(view.cursor.y).string()
 							app.add_new_buffer(
-								name: os.file_name(path)
-								path: buf.path + path
+								name:   os.file_name(path)
+								path:   buf.path + path
 								// tabsize: view.tabsize
 								type:   .gap
 								mode:   .normal
@@ -227,7 +148,6 @@ pub fn handle_normal_mode_event(x voidptr, mod Modifier, event EventType, key Ke
 
 								view.cursor = cursor_save
 							}
-
 						}
 						.tab {
 							path := buf.buffer.line_at(view.cursor.y).string()
@@ -430,8 +350,8 @@ pub fn handle_normal_mode_event(x voidptr, mod Modifier, event EventType, key Ke
 								for i, paths in file_list {
 									if i == 0 {
 										app.add_new_buffer(
-											name: os.file_name(paths)
-											path: paths
+											name:   os.file_name(paths)
+											path:   paths
 											// tabsize: tabsize
 											type:   .gap
 											mode:   .normal
@@ -439,8 +359,8 @@ pub fn handle_normal_mode_event(x voidptr, mod Modifier, event EventType, key Ke
 										)
 									} else {
 										app.append_new_buffer(
-											name: os.file_name(paths)
-											path: paths
+											name:   os.file_name(paths)
+											path:   paths
 											// tabsize: tabsize
 											type:   .gap
 											mode:   .normal

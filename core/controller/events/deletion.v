@@ -5,6 +5,9 @@ import buffer
 import viewport
 
 pub fn delete_selection(mut buf buffer.Buffer, mut view viewport.Viewport, width int) {
+	if buf.p_mode == .fuzzy {
+		return
+	}
 	buf.delete(view.cursor.flat_index, width)
 	updated_line := buf.buffer.line_at(view.cursor.y).clone()
 	view.visible_lines[view.cursor.y - view.row_offset] = updated_line
