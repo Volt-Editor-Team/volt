@@ -58,7 +58,7 @@ pub fn (mut buf Buffer) open_fuzzy_find(path string, search_type SearchType) {
 		if buf.p_mode != .fuzzy || buf.file_ch.closed {
 			return
 		}
-		os.walk_with_context(walk_path, &buf, fn [walk_path, search_type] (ctx voidptr, file string) {
+		os.walk_with_context(walk_path, voidptr(buf), fn [walk_path, search_type] (ctx voidptr, file string) {
 			b := unsafe { &Buffer(ctx) }
 			if b.file_ch.closed {
 				return

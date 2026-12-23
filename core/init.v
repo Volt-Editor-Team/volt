@@ -81,7 +81,7 @@ pub fn App.new(width int, height int) &App {
 
 pub fn (mut app App) get_doctor_info() {
 	lock {
-		v_doctor := os.execute('v doctor')
+		v_doctor := os.exec(['v', 'doctor'])
 		stats := v_doctor.output.split_into_lines()
 		app.stats = stats
 	}

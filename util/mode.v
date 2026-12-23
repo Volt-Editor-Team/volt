@@ -12,10 +12,6 @@ pub enum BufferFlag {
 	directory
 }
 
-const secondary_class_modes = {
-	Mode.command: true
-}
-
 pub enum PersistantMode {
 	default
 	directory

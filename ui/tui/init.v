@@ -46,25 +46,7 @@ pub fn (mut tui_app TuiApp) initialize_tui(core voidptr) {
 pub fn event_wrapper(e &t.Event, x voidptr) {
 	if e.typ == .key_down {
 		mut tui_app := get_tui(x)
-		mut app := ctl.get_app(tui_app.core)
-		app.mtx.lock()
 
-		mut buf := &app.buffers[app.active_buffer]
-
-		// handle menu toggle regardless
-		if e.modifiers == if @OS == 'windows' {
-			t.Modifiers.ctrl
-		} else {
-			t.Modifiers.alt
-		} {
-			if e.code == .m {
-				buf.menu_state = !buf.menu_state
-				buf.needs_render = true
-				return
-			}
-		}
-
-		app.mtx.unlock()
 		// if not menu toggle, send to event loop
 		event_type := convert_event_type(e.typ)
 		key_code := convert_key_code(e.code)
