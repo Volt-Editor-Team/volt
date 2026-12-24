@@ -1,11 +1,12 @@
 module functions
 
-import viewport
-import buffer
+import core
 import util
 import math
 
-pub fn move_cursor_right(mut view viewport.Viewport, mut buf buffer.Buffer) {
+pub fn move_cursor_right(mut app core.App) {
+	mut buf := &app.buffers[app.active_buffer]
+	mut view := &app.viewport
 	if buf.p_mode == .fuzzy {
 		return
 	}
@@ -19,7 +20,9 @@ pub fn move_cursor_right(mut view viewport.Viewport, mut buf buffer.Buffer) {
 	}
 }
 
-pub fn move_cursor_left(mut view viewport.Viewport, mut buf buffer.Buffer) {
+pub fn move_cursor_left(mut app core.App) {
+	mut buf := &app.buffers[app.active_buffer]
+	mut view := &app.viewport
 	if buf.p_mode == .fuzzy {
 		return
 	}
@@ -32,7 +35,9 @@ pub fn move_cursor_left(mut view viewport.Viewport, mut buf buffer.Buffer) {
 	}
 }
 
-pub fn move_cursor_down(mut view viewport.Viewport, mut buf buffer.Buffer) {
+pub fn move_cursor_down(mut app core.App) {
+	mut buf := &app.buffers[app.active_buffer]
+	mut view := &app.viewport
 	if buf.p_mode == .fuzzy {
 		return
 	}
@@ -64,7 +69,9 @@ pub fn move_cursor_down(mut view viewport.Viewport, mut buf buffer.Buffer) {
 	view.update_offset(buf.buffer)
 }
 
-pub fn move_cursor_up(mut view viewport.Viewport, mut buf buffer.Buffer) {
+pub fn move_cursor_up(mut app core.App) {
+	mut buf := &app.buffers[app.active_buffer]
+	mut view := &app.viewport
 	if buf.p_mode == .fuzzy {
 		return
 	}

@@ -4,8 +4,7 @@ import os
 import math
 import time
 import events
-
-import util.constants { Modifier, EventType, KeyCode}
+import util.constants { Modifier, EventType, KeyCode }
 
 pub fn handle_insert_mode_event(x voidptr, mod Modifier, event EventType, key KeyCode) {
 	mut app := get_app(x)
@@ -38,7 +37,7 @@ pub fn handle_insert_mode_event(x voidptr, mod Modifier, event EventType, key Ke
 							return
 						}
 						.backspace {
-							events.delete_before(mut buf, mut view, 1)
+							events.delete_before(mut app, 1)
 						}
 						.enter {
 							// adopt previous indentation
@@ -52,14 +51,14 @@ pub fn handle_insert_mode_event(x voidptr, mod Modifier, event EventType, key Ke
 								}
 							}
 
-							events.insert_many(mut buf, mut view, previous_indentation)
+							events.insert_many(mut app, previous_indentation)
 						}
 						else {
 							mut ch := rune(int(key))
 							if mod == .shift {
 								ch = ch.to_upper()
 							}
-							events.insert_one(mut buf, mut view, ch)
+							events.insert_one(mut app, ch)
 						}
 					}
 				}
@@ -232,8 +231,8 @@ pub fn handle_insert_mode_event(x voidptr, mod Modifier, event EventType, key Ke
 									for i, paths in file_list {
 										if i == 0 {
 											app.add_new_buffer(
-												name: os.file_name(paths)
-												path: paths
+												name:   os.file_name(paths)
+												path:   paths
 												// tabsize: tabsize
 												type:   .gap
 												mode:   .normal
@@ -241,8 +240,8 @@ pub fn handle_insert_mode_event(x voidptr, mod Modifier, event EventType, key Ke
 											)
 										} else {
 											app.append_new_buffer(
-												name: os.file_name(paths)
-												path: paths
+												name:   os.file_name(paths)
+												path:   paths
 												// tabsize: tabsize
 												type:   .gap
 												mode:   .normal

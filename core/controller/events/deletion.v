@@ -1,10 +1,11 @@
 module events
 
 // -- deletion --
-import buffer
-import viewport
+import core
 
-pub fn delete_selection(mut buf buffer.Buffer, mut view viewport.Viewport, width int) {
+pub fn delete_selection(mut app core.App, width int) {
+	mut buf := &app.buffers[app.active_buffer]
+	mut view := &app.viewport
 	if buf.p_mode == .fuzzy {
 		return
 	}
@@ -13,7 +14,10 @@ pub fn delete_selection(mut buf buffer.Buffer, mut view viewport.Viewport, width
 	view.visible_lines[view.cursor.y - view.row_offset] = updated_line
 }
 
-pub fn delete_before(mut buf buffer.Buffer, mut view viewport.Viewport, width int) {
+pub fn delete_before(mut app core.App, width int) {
+	mut buf := &app.buffers[app.active_buffer]
+	mut view := &app.viewport
+
 	total_lines := buf.buffer.line_count() // grab line_count to determine if a newline is deleted
 	// take the previous lines length
 	prev_line_len := if view.cursor.y > 0 {

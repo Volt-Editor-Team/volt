@@ -1,11 +1,54 @@
 module controller
 
 import util.constants { UserInput }
+import core
 import functions
 import events
 import maple
 
 const event_config = build_event_config()
+const command_map = map[string]fn (mut app core.App){
+	'change_mode_normal':  fn (mut app core.App) {
+		functions.change_buffer_mode(mut app, .normal, true)
+	}
+	'change_mode_insert':  fn (mut app core.App) {
+		functions.change_buffer_mode(mut app, .insert, true)
+	}
+	'change_mode_command': fn (mut app core.App) {
+		functions.change_buffer_mode(mut app, .command, true)
+	}
+	'change_mode_goto':    fn (mut app core.App) {
+		functions.change_buffer_mode(mut app, .goto, true)
+	}
+	'change_mode_search':  fn (mut app core.App) {
+		functions.change_buffer_mode(mut app, .search, true)
+	}
+	'change_mode_menu':    fn (mut app core.App) {
+		functions.change_buffer_mode(mut app, .menu, true)
+	}
+	'toggle_menu':         fn (mut app core.App) {
+		functions.toggle_buffer_menu(mut app)
+	}
+	'previous_buffer':     fn (mut app core.App) { functions.select_previous_buffer(mut app) }
+	'next_buffer':         fn (mut app core.App) { functions.select_next_buffer(mut app) }
+	'delete_1':            fn (mut app core.App) {
+		// currently just deletes one character
+		// will need to be changed when selections are supported
+		events.delete_selection(mut app, 1)
+	}
+	'move_cursor_right':   fn (mut app core.App) {
+		functions.move_cursor_right(mut app)
+	}
+	'move_cursor_left':    fn (mut app core.App) {
+		functions.move_cursor_left(mut app)
+	}
+	'move_cursor_down':    fn (mut app core.App) {
+		functions.move_cursor_down(mut app)
+	}
+	'move_cursor_up':      fn (mut app core.App) {
+		functions.move_cursor_up(mut app)
+	}
+}
 
 // in place deep merge 2 maple maps, breaking duplicate keys byt overwriting dict1's value with dict2's value
 fn recursive_merge(mut dict1 map[string]maple.ValueT, dict2 map[string]maple.ValueT) map[string]maple.ValueT {
@@ -61,7 +104,6 @@ fn build_event_config() map[string]maple.ValueT {
 fn handle_config_command(x voidptr, input UserInput) ! {
 	mut app := get_app(x)
 	mut buf := &app.buffers[app.active_buffer]
-	mut view := &app.viewport
 
 	mode := event_config.get(buf.mode.str()) or {
 		return error('mode doesnt exist in event config')
@@ -82,28 +124,22 @@ fn handle_config_command(x voidptr, input UserInput) ! {
 
 	key_command := modifier.to_map()[input_str] or { return error('key doesnt have an matching action') }
 
-	match key_command.to_str().trim_space() {
-		'change_mode_normal' { events.change_mode(mut buf, .normal, true) }
-		'change_mode_insert' { events.change_mode(mut buf, .insert, true) }
-		'change_mode_command' { events.change_mode(mut buf, .command, true) }
-		'change_mode_goto' { events.change_mode(mut buf, .goto, true) }
-		'change_mode_search' { events.change_mode(mut buf, .search, true) }
-		'change_mode_menu' { events.change_mode(mut buf, .menu, true) }
-		'toggle_menu' { buf.menu_state = !buf.menu_state }
-		'previous_buffer' { functions.select_previous_buffer(mut app) }
-		'next_buffer' { functions.select_next_buffer(mut app) }
-		'delete_1' {
-			// currently just deletes one character
-			// will need to be changed when selections are supported
-			events.delete_selection(mut buf, mut view, 1)
-		}
-		'move_cursor_right' { functions.move_cursor_right(mut view, mut buf) }
-		'move_cursor_left' { functions.move_cursor_left(mut view, mut buf) }
-		'move_cursor_down' { functions.move_cursor_down(mut view, mut buf) }
-		'move_cursor_up' { functions.move_cursor_up(mut view, mut buf) }
-		else {
-			return error('key doesnt have an matching action')
-		}
+	mut command_list := []maple.ValueT{}
+
+	if key_command is []maple.ValueT {
+		command_list << key_command.to_array()
+	}
+
+	if key_command is string {
+		command_list << key_command.to_str()
+	}
+
+	if command_list.any(it.to_str() !in command_map) {
+		return error('key doesnt have an matching action')
+	}
+
+	for command in command_list {
+		command_map[command.to_str()](mut app)
 	}
 }
 

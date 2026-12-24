@@ -2,12 +2,10 @@ module controller
 
 import fs
 import os
-import util
 import math
 import time
 import events
 import util.constants { Modifier, EventType, KeyCode }
-import functions
 
 pub fn handle_normal_mode_event(x voidptr, mod Modifier, event EventType, key KeyCode) {
 	mut app := get_app(x)
@@ -46,7 +44,7 @@ pub fn handle_normal_mode_event(x voidptr, mod Modifier, event EventType, key Ke
 									to_insert << `\n`
 									to_insert << `\t`
 									to_insert << p.runes()
-									events.insert_many(mut buf, mut view, to_insert)
+									events.insert_many(mut app, to_insert)
 								}
 
 								view.cursor = cursor_save

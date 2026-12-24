@@ -1,12 +1,12 @@
 module events
 
-// -- insertion --
-import buffer
-import viewport
+import core
 
 // insert_one inserts one rune at the cursors position
 // and moves the cursor forward one visual position
-pub fn insert_one(mut buf buffer.Buffer, mut view viewport.Viewport, ch rune) {
+pub fn insert_one(mut app core.App, ch rune) {
+	mut buf := &app.buffers[app.active_buffer]
+	mut view := &app.viewport
 	buf.buffer.insert(view.cursor.flat_index, ch) or { return }
 	updated_line := buf.buffer.line_at(view.cursor.y).clone()
 	view.visible_lines[view.cursor.y - view.row_offset] = updated_line
@@ -19,7 +19,9 @@ pub fn insert_one(mut buf buffer.Buffer, mut view viewport.Viewport, ch rune) {
 
 // insert_many inserts a list of runes at the position of the cursor
 // and moves the cursor forward the visual total length of the runes
-pub fn insert_many(mut buf buffer.Buffer, mut view viewport.Viewport, runes []rune) {
+pub fn insert_many(mut app core.App, runes []rune) {
+	mut buf := &app.buffers[app.active_buffer]
+	mut view := &app.viewport
 	relative_y := view.cursor.y - view.row_offset
 	// edit buffer data
 	buf.buffer.insert(view.cursor.flat_index, runes) or { return }
