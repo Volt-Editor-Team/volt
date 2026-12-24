@@ -4,6 +4,9 @@ import os
 import util.fuzzy
 import fs
 import time
+import math
+import viewport
+import core
 
 pub enum SearchType {
 	file
@@ -30,16 +33,18 @@ pub enum SearchType {
 // 	return false
 // }
 
-pub fn (mut buf Buffer) open_fuzzy_find(path string, search_type SearchType) {
+pub fn (mut buf Buffer) open_fuzzy_find(path string, search_type SearchType, mut view viewport.Viewport) {
+	buf.is_temp_context = true
+
 	// if fuzzy is already running, return
 	if buf.p_mode == .fuzzy {
 		return
 	}
 	walk_path := fs.get_dir_or_parent_dir(path)
-	first_level := os.ls(walk_path) or { [] }
-	if first_level.len == 0 {
-		return
-	}
+	// first_level := os.ls(walk_path) or { [] }
+	// if first_level.len == 0 {
+	// 	return
+	// }
 
 	// buf.temp_path = buf.path
 	// buf.temp_cursor = buf.logical_cursor
@@ -85,10 +90,14 @@ pub fn (mut buf Buffer) open_fuzzy_find(path string, search_type SearchType) {
 
 	time.sleep(1 * time.millisecond)
 	// worker thread
-	go fn [mut buf] () {
+	go fn [mut buf, mut view] () {
+		defer {
+			buf.is_temp_context = false
+		}
 		if buf.p_mode != .fuzzy || buf.file_ch.closed {
 			return
 		}
+		mut did_update_cursor := false
 		mut last_query := ''
 		mut master_list := []string{}
 		buf.temp_int = 0
@@ -118,6 +127,16 @@ pub fn (mut buf Buffer) open_fuzzy_find(path string, search_type SearchType) {
 			if buf.temp_label != last_query || buf.temp_label.len == 0 {
 				last_query = buf.temp_label
 				fuzzy.fuzzyfind(buf.temp_label, mut buf.temp_data, mut master_list, buf.file_ch.closed)
+				if !did_update_cursor {
+					buf.temp_cursor.y = if buf.mode == .insert {
+						0
+					} else {
+						math.min(buf.temp_data.len - 1,
+							buf.temp_cursor.y)
+					}
+					view.update_offset_for_temp(buf.temp_cursor.y)
+					did_update_cursor = true
+				}
 			}
 		}
 	}()

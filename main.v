@@ -34,6 +34,7 @@ fn main() {
 								menu_state: true
 							)
 							mut buffer := &core_app.buffers[core_app.active_buffer]
+							mut view := &core_app.viewport
 							buffer.temp_path = core_app.working_dir
 							buffer.temp_list.clear()
 							buffer.temp_cursor.y = 0
@@ -41,7 +42,7 @@ fn main() {
 							buffer.mode = .insert
 							buffer.temp_fuzzy_type = .file
 							buffer.menu_state = false
-							buffer.open_fuzzy_find(buffer.path, .file)
+							buffer.open_fuzzy_find(buffer.path, .file, mut view)
 						}
 					} else {
 						panic('use "." only as the first argument')
@@ -57,6 +58,7 @@ fn main() {
 					)
 					if open_fuzzy {
 						mut buffer := &core_app.buffers[core_app.active_buffer]
+						mut view := &core_app.viewport
 						buffer.temp_path = core_app.working_dir
 						buffer.temp_list.clear()
 						buffer.temp_cursor.y = 0
@@ -64,7 +66,7 @@ fn main() {
 						buffer.mode = .insert
 						buffer.temp_fuzzy_type = .file
 						buffer.menu_state = false
-						buffer.open_fuzzy_find(buffer.path, .file)
+						buffer.open_fuzzy_find(buffer.path, .file, mut view)
 						open_fuzzy = false
 					}
 				}

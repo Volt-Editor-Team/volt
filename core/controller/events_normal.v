@@ -1,6 +1,5 @@
 module controller
 
-import fs
 import os
 import math
 import time
@@ -14,112 +13,14 @@ pub fn handle_normal_mode_event(x voidptr, mod Modifier, event EventType, key Ke
 
 	// specific to persistant mode
 	match buf.p_mode {
-		.directory {
-			match mod {
-				.none {
-					match key {
-						.enter {
-							path := buf.buffer.line_at(view.cursor.y).string()
-							app.add_new_buffer(
-								name:   os.file_name(path)
-								path:   buf.path + path
-								// tabsize: view.tabsize
-								type:   .gap
-								mode:   .normal
-								p_mode: .default
-							)
-						}
-						.o {
-							cur_line := buf.buffer.line_at(view.cursor.y)
-							path := cur_line.string()
-							if fs.is_dir(path) {
-								directory := fs.get_dir_or_parent_dir(path)
-								new_paths := os.ls(directory) or { [] }
-								cursor_save := view.cursor
-								view.cursor.move_to_x(cur_line, cur_line.len, view.tabsize)
-
-								// then insert each path in ls
-								for p in new_paths {
-									mut to_insert := []rune{}
-									to_insert << `\n`
-									to_insert << `\t`
-									to_insert << p.runes()
-									events.insert_many(mut app, to_insert)
-								}
-
-								view.cursor = cursor_save
-							}
-						}
-						.tab {
-							path := buf.buffer.line_at(view.cursor.y).string()
-
-							if fs.is_dir(buf.path + path) {
-								parent_dir, paths := fs.get_paths_from_dir(buf.path, path)
-								buf.path = parent_dir
-								replacement_runes := [][]rune{len: paths.len, init: paths[index].runes()}
-								buf.buffer.replace_with_temp(replacement_runes)
-
-								view.cursor.x = 0
-								view.cursor.y = 0
-								view.cursor.flat_index = 0
-							}
-						}
-						.backspace {
-							parent_dir, paths := fs.get_paths_from_parent_dir(buf.path)
-							buf.path = parent_dir
-							replacement_runes := [][]rune{len: paths.len, init: paths[index].runes()}
-							buf.buffer.replace_with_temp(replacement_runes)
-
-							view.cursor.x = 0
-							view.cursor.y = 0
-							view.cursor.flat_index = 0
-						}
-						else {}
-					}
-				}
-				else {}
-			}
-		}
 		.fuzzy {
 			match mod {
 				.none {
 					match key {
 						.escape {
-							// restore settings
-							buf.p_mode = buf.temp_mode
-							events.change_mode(mut buf, .normal, false)
-							view.update_offset(buf.buffer)
-							view.fill_visible_lines(buf.buffer)
-
-							// delete temp stuff
-							// buf.temp_label = ''
-							// buf.temp_data.clear()
-							buf.clear_all_temp_data()
-							buf.file_ch.close()
 						}
 						// for switch fuzzy search directory
 						.tab {
-							if buf.temp_data.len > 0 {
-								file := buf.temp_data[buf.temp_cursor.y].string()
-
-								path := buf.temp_path + os.path_separator + file
-
-								if os.is_dir(path) {
-									buf.temp_path = path
-									// delete temp stuff
-									buf.temp_label = ''
-									buf.temp_data.clear()
-									buf.file_ch.close()
-									buf.p_mode = buf.temp_mode
-									buf.temp_fuzzy_type = .dir
-									// reset and open fuzzy
-									buf.open_fuzzy_find(buf.temp_path, .directory)
-									time.sleep(80 * time.millisecond)
-									buf.temp_cursor.y = math.min(buf.temp_data.len - 1,
-										buf.temp_cursor.y)
-									view.update_offset_for_temp(buf.temp_cursor.y)
-								}
-							}
 						}
 						.backtick {
 							if buf.temp_fuzzy_type == .dir {
@@ -129,10 +30,7 @@ pub fn handle_normal_mode_event(x voidptr, mod Modifier, event EventType, key Ke
 								buf.p_mode = buf.temp_mode
 								buf.temp_fuzzy_type = .file
 								// reset and open fuzzy
-								buf.open_fuzzy_find(buf.temp_path, .file)
-								time.sleep(80 * time.millisecond)
-								buf.temp_cursor.y = math.min(buf.temp_data.len - 1, buf.temp_cursor.y)
-								view.update_offset_for_temp(buf.temp_cursor.y)
+								buf.open_fuzzy_find(buf.temp_path, .file, mut view)
 							} else if buf.temp_fuzzy_type == .file {
 								buf.temp_label = ''
 								buf.temp_data.clear()
@@ -140,10 +38,7 @@ pub fn handle_normal_mode_event(x voidptr, mod Modifier, event EventType, key Ke
 								buf.p_mode = buf.temp_mode
 								buf.temp_fuzzy_type = .dir
 								// reset and open fuzzy
-								buf.open_fuzzy_find(buf.temp_path, .directory)
-								time.sleep(80 * time.millisecond)
-								buf.temp_cursor.y = math.min(buf.temp_data.len - 1, buf.temp_cursor.y)
-								view.update_offset_for_temp(buf.temp_cursor.y)
+								buf.open_fuzzy_find(buf.temp_path, .directory, mut view)
 							}
 						}
 						.o {
@@ -162,11 +57,7 @@ pub fn handle_normal_mode_event(x voidptr, mod Modifier, event EventType, key Ke
 									// reset and open fuzzy
 									buf.p_mode = buf.temp_mode
 									buf.temp_fuzzy_type = .file
-									buf.open_fuzzy_find(buf.temp_path, .file)
-									time.sleep(80 * time.millisecond)
-									buf.temp_cursor.y = math.min(buf.temp_data.len - 1,
-										buf.temp_cursor.y)
-									view.update_offset_for_temp(buf.temp_cursor.y)
+									buf.open_fuzzy_find(buf.temp_path, .file, mut view)
 								}
 							}
 						}
@@ -299,11 +190,8 @@ pub fn handle_normal_mode_event(x voidptr, mod Modifier, event EventType, key Ke
 								buf.p_mode = buf.temp_mode
 								buf.temp_fuzzy_type = .dir
 								// reset and open fuzzy
-								buf.open_fuzzy_find(buf.temp_path, .directory)
+								buf.open_fuzzy_find(buf.temp_path, .directory, mut view)
 								// buf.temp_cursor.y = 0
-								time.sleep(80 * time.millisecond)
-								buf.temp_cursor.y = math.min(buf.temp_data.len - 1, buf.temp_cursor.y)
-								view.update_offset_for_temp(buf.temp_cursor.y)
 							}
 						}
 						else {}

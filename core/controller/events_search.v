@@ -1,10 +1,11 @@
 module controller
 
-import util.constants { Modifier, EventType, KeyCode}
+import util.constants { Modifier, EventType, KeyCode }
 
 pub fn handle_search_mode_event(x voidptr, mod Modifier, event EventType, key KeyCode) {
 	mut app := get_app(x)
 	mut buf := &app.buffers[app.active_buffer]
+	mut view := &app.viewport
 	// global normal mode
 	if event == .key_down {
 		// file fuzzy finder
@@ -16,7 +17,7 @@ pub fn handle_search_mode_event(x voidptr, mod Modifier, event EventType, key Ke
 			app.viewport.row_offset = 0
 			buf.mode = .insert
 			buf.temp_fuzzy_type = .file
-			buf.open_fuzzy_find(app.working_dir, .file)
+			buf.open_fuzzy_find(app.working_dir, .file, mut view)
 			return
 		}
 		// directory fuzzy finder
@@ -28,7 +29,7 @@ pub fn handle_search_mode_event(x voidptr, mod Modifier, event EventType, key Ke
 			app.viewport.row_offset = 0
 			buf.mode = .insert
 			buf.temp_fuzzy_type = .dir
-			buf.open_fuzzy_find(app.working_dir, .directory)
+			buf.open_fuzzy_find(app.working_dir, .directory, mut view)
 			return
 		}
 		match key {

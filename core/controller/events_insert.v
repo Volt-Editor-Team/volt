@@ -89,11 +89,7 @@ pub fn handle_insert_mode_event(x voidptr, mod Modifier, event EventType, key Ke
 									buf.p_mode = buf.temp_mode
 									buf.temp_fuzzy_type = .dir
 									// reset and open fuzzy
-									buf.open_fuzzy_find(buf.temp_path, .directory)
-									time.sleep(80 * time.millisecond)
-									// buf.temp_cursor.y = 0
-									buf.temp_cursor.y = 0
-									view.update_offset_for_temp(buf.temp_cursor.y)
+									buf.open_fuzzy_find(buf.temp_path, .directory, mut view)
 								}
 							}
 							else {}
@@ -128,10 +124,7 @@ pub fn handle_insert_mode_event(x voidptr, mod Modifier, event EventType, key Ke
 									buf.p_mode = buf.temp_mode
 									buf.temp_fuzzy_type = .file
 									// reset and open fuzzy
-									buf.open_fuzzy_find(buf.temp_path, .file)
-									time.sleep(80 * time.millisecond)
-									buf.temp_cursor.y = 0
-									view.update_offset_for_temp(buf.temp_cursor.y)
+									buf.open_fuzzy_find(buf.temp_path, .file, mut view)
 								} else if buf.temp_fuzzy_type == .file {
 									buf.temp_label = ''
 									buf.temp_data.clear()
@@ -139,10 +132,7 @@ pub fn handle_insert_mode_event(x voidptr, mod Modifier, event EventType, key Ke
 									buf.p_mode = buf.temp_mode
 									buf.temp_fuzzy_type = .dir
 									// reset and open fuzzy
-									buf.open_fuzzy_find(buf.temp_path, .directory)
-									time.sleep(80 * time.millisecond)
-									buf.temp_cursor.y = 0
-									view.update_offset_for_temp(buf.temp_cursor.y)
+									buf.open_fuzzy_find(buf.temp_path, .directory, mut view)
 								}
 							}
 							.tab {
@@ -160,10 +150,7 @@ pub fn handle_insert_mode_event(x voidptr, mod Modifier, event EventType, key Ke
 										buf.p_mode = buf.temp_mode
 										buf.temp_fuzzy_type = .dir
 										// reset and open fuzzy
-										buf.open_fuzzy_find(buf.temp_path, .directory)
-										time.sleep(80 * time.millisecond)
-										buf.temp_cursor.y = 0
-										view.update_offset_for_temp(buf.temp_cursor.y)
+										buf.open_fuzzy_find(buf.temp_path, .directory, mut view)
 									}
 								}
 							}

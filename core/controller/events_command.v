@@ -3,8 +3,7 @@ module controller
 import time
 import fs
 import os
-
-import util.constants { Modifier, EventType, KeyCode}
+import util.constants { Modifier, EventType, KeyCode }
 
 pub fn handle_command_mode_event(x voidptr, mod Modifier, event EventType, key KeyCode) {
 	mut app := get_app(x)
@@ -131,7 +130,7 @@ pub fn handle_command_mode_event(x voidptr, mod Modifier, event EventType, key K
 					// fuzzy finder
 					'fzf', 'fuzzy-find' {
 						buf.cmd.command = ''
-						buf.open_fuzzy_find(app.working_dir, .file)
+						buf.open_fuzzy_find(app.working_dir, .file, mut view)
 					}
 					'btype', 'buffer-type' {
 						buf.mode = .normal

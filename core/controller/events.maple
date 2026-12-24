@@ -1,32 +1,57 @@
 // all default actions
-normal = {
-	key_down = {
-		shift = {
-			m = "toggle_menu"
-			h = "previous_buffer"
-			l = "next_buffer"
+default&directory&fuzzy = {
+	normal = {
+		key_down = {
+			shift = {
+				m = "toggle_menu"
+				h = "previous_buffer"
+				l = "next_buffer"
+			}
+			none = {
+				// mode changers
+				i = "change_mode_insert"
+				colon = "change_mode_command"
+				g = "change_mode_goto"
+				f = "change_mode_search"
+				space = "change_mode_menu"
+				// text edit
+				d = "delete_1"
+				// cursor movement
+				l&right = "move_cursor_right"
+				h&left = "move_cursor_left"
+				j&down = "move_cursor_down"
+				k&up = "move_cursor_up"
+			}
 		}
-		none = {
-			// mode changers
-			i = "change_mode_insert"
-			colon = "change_mode_command"
-			g = "change_mode_goto"
-			f = "change_mode_search"
-			space = "change_mode_menu"
-			// text edit
-			d = "delete_1"
-			// cursor movement
-			l&right = "move_cursor_right"
-			h&left = "move_cursor_left"
-			j&down = "move_cursor_down"
-			k&up = "move_cursor_up"
+	}
+
+	insert = {}
+	command = {}
+	menu = {}
+	goto = {}
+	search = {}
+}
+
+directory = {
+	normal = {
+		key_down = {
+			none = {
+				enter = "create_buffer_from_line"
+				o = "display_directory_contents"
+				tab = "navigate_into_directory"
+				backspace = "navigate_into_parent_directory"
+			}
 		}
 	}
 }
 
-insert = {}
-command = {}
-menu = {}
-goto = {}
-search = {}
-
+fuzzy = {
+	normal = {
+		key_down = {
+			none = {
+				escape = "close_temp_context"
+				tab = "directory_fuzzy_from_temp_line"
+			}
+		}
+	}
+}
