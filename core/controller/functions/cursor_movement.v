@@ -39,6 +39,10 @@ pub fn move_cursor_down(mut app core.App) {
 	mut buf := &app.buffers[app.active_buffer]
 	mut view := &app.viewport
 	if buf.p_mode == .fuzzy {
+		if buf.temp_cursor.y < buf.temp_data.len - 1 {
+			buf.temp_cursor.y++
+			view.update_offset_for_temp(buf.temp_cursor.y)
+		}
 		return
 	}
 	line := view.visible_lines[view.cursor.y - view.row_offset]
@@ -73,6 +77,10 @@ pub fn move_cursor_up(mut app core.App) {
 	mut buf := &app.buffers[app.active_buffer]
 	mut view := &app.viewport
 	if buf.p_mode == .fuzzy {
+		if buf.temp_cursor.y > 0 {
+			buf.temp_cursor.y--
+			view.update_offset_for_temp(buf.temp_cursor.y)
+		}
 		return
 	}
 	relative_y := view.cursor.y - view.row_offset

@@ -97,18 +97,6 @@ pub fn handle_normal_mode_event(x voidptr, mod Modifier, event EventType, key Ke
 							buf.clear_all_temp_data()
 							buf.file_ch.close()
 						}
-						.j, .down {
-							if buf.temp_cursor.y < buf.temp_data.len - 1 {
-								buf.temp_cursor.y++
-								view.update_offset_for_temp(buf.temp_cursor.y)
-							}
-						}
-						.k, .up {
-							if buf.temp_cursor.y > 0 {
-								buf.temp_cursor.y--
-								view.update_offset_for_temp(buf.temp_cursor.y)
-							}
-						}
 						// for switch fuzzy search directory
 						.tab {
 							if buf.temp_data.len > 0 {
