@@ -2,7 +2,6 @@ module tui
 
 import core.controller as ctl
 import util.constants { UserInput }
-
 import term.ui as t
 
 pub fn get_tui(x voidptr) &TuiApp {
@@ -45,6 +44,9 @@ pub fn (mut tui_app TuiApp) initialize_tui(core voidptr) {
 
 pub fn event_wrapper(e &t.Event, x voidptr) {
 	if e.typ == .key_down {
+		if e.modifiers == .ctrl && e.code == .z {
+			exit(1)
+		}
 		mut tui_app := get_tui(x)
 
 		// if not menu toggle, send to event loop

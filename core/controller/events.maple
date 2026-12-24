@@ -13,11 +13,17 @@ normal = {
 			g = "change_mode_goto"
 			f = "change_mode_search"
 			space = "change_mode_menu"
-			//
+			// text edit
 			d = "delete_1"
+			// cursor movement
+			l&right = "move_cursor_right"
+			h&left = "move_cursor_left"
+			j&down = "move_cursor_down"
+			k&up = "move_cursor_up"
 		}
 	}
 }
+
 insert = {}
 command = {}
 menu = {}

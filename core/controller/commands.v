@@ -5,7 +5,58 @@ import functions
 import events
 import maple
 
-const event_config = maple.load($embed_file('events.maple').to_string(), true) or { map[string]maple.ValueT{} }
+const event_config = build_event_config()
+
+// in place deep merge 2 maple maps, breaking duplicate keys byt overwriting dict1's value with dict2's value
+fn recursive_merge(mut dict1 map[string]maple.ValueT, dict2 map[string]maple.ValueT) map[string]maple.ValueT {
+	// merge dict2 into dict1
+	for key, new_value in dict2 {
+		if key in dict1 {
+			existing_value := dict1[key] or { continue }
+			if existing_value is map[string]maple.ValueT && new_value is map[string]maple.ValueT {
+				recursive_merge(mut existing_value.to_map(), new_value.to_map())
+			} else {
+				// overwrite dict1 value with dict2
+				dict1[key] = new_value
+			}
+		} else {
+			// add dict2 value to dict1
+			dict1[key] = new_value
+		}
+	}
+
+	return dict1
+}
+
+fn expand_aliases(dict map[string]maple.ValueT) map[string]maple.ValueT {
+	mut result := map[string]maple.ValueT{}
+	for k, v in dict {
+		mut value := v
+		if v is map[string]maple.ValueT {
+			value = expand_aliases(v.to_map())
+		}
+		keys := k.split('&')
+		for key in keys {
+			if key in result {
+				mut existing := result[key] or { continue }
+				if existing is map[string]maple.ValueT && value is map[string]maple.ValueT {
+					result[key] = recursive_merge(mut existing.to_map(), value.to_map())
+				} else {
+					result[key] = value
+				}
+			} else {
+				result[key] = value
+			}
+		}
+	}
+
+	return result
+}
+
+fn build_event_config() map[string]maple.ValueT {
+	base := maple.load($embed_file('events.maple').to_string(), true) or { map[string]maple.ValueT{} }
+	return expand_aliases(base)
+}
 
 fn handle_config_command(x voidptr, input UserInput) ! {
 	mut app := get_app(x)
@@ -15,7 +66,8 @@ fn handle_config_command(x voidptr, input UserInput) ! {
 	mode := event_config.get(buf.mode.str()) or {
 		return error('mode doesnt exist in event config')
 	}
-	event := mode.to_map().get(input.e.str()) or {
+
+	event := mode.get(input.e.str()) or {
 		return error('event doesnt exist in event config')
 	}
 
@@ -45,6 +97,10 @@ fn handle_config_command(x voidptr, input UserInput) ! {
 			// will need to be changed when selections are supported
 			events.delete_selection(mut buf, mut view, 1)
 		}
+		'move_cursor_right' { functions.move_cursor_right(mut view, mut buf) }
+		'move_cursor_left' { functions.move_cursor_left(mut view, mut buf) }
+		'move_cursor_down' { functions.move_cursor_down(mut view, mut buf) }
+		'move_cursor_up' { functions.move_cursor_up(mut view, mut buf) }
 		else {
 			return error('key doesnt have an matching action')
 		}

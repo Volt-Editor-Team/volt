@@ -7,6 +7,7 @@ import math
 import time
 import events
 import util.constants { Modifier, EventType, KeyCode }
+import functions
 
 pub fn handle_normal_mode_event(x voidptr, mod Modifier, event EventType, key KeyCode) {
 	mut app := get_app(x)
@@ -14,104 +15,6 @@ pub fn handle_normal_mode_event(x voidptr, mod Modifier, event EventType, key Ke
 	mut view := &app.viewport
 
 	// specific to persistant mode
-	if buf.p_mode == .default || buf.p_mode == .directory {
-		if event == .key_down {
-			match key {
-				.l, .right {
-					prev_y := view.cursor.y
-					view.cursor.move_right_buffer(view.visible_lines, view.row_offset,
-						view.tabsize)
-					view.cursor.update_desired_col(app.viewport.width)
-
-					if view.cursor.y != prev_y {
-						view.update_offset(buf.buffer)
-					}
-				}
-				.h, .left {
-					prev_y := view.cursor.y
-					view.cursor.move_left_buffer(view.visible_lines, view.row_offset,
-						view.tabsize)
-					view.cursor.update_desired_col(app.viewport.width)
-					if view.cursor.y != prev_y {
-						view.update_offset(buf.buffer)
-						// buf.update_offset(app.viewport.visual_wraps, app.viewport.height,
-						// 	app.viewport.margin, app.viewport.row_offset)
-					}
-				}
-				.j, .down {
-					line := view.visible_lines[view.cursor.y - view.row_offset]
-
-					// total wraps in the current line
-					mut total_wraps := 0
-					if line.len != 0 {
-						total_wraps = util.char_count_expanded_tabs(line, view.tabsize) / app.viewport.width
-					}
-
-					// current wrap index
-					cur_wrap := view.cursor.visual_x / app.viewport.width
-
-					if cur_wrap < total_wraps {
-						mut perfect_index := util.expand_tabs_to(line#[..view.cursor.x +
-							app.viewport.width - 1], view.cursor.x + app.viewport.width - 1,
-							view.tabsize)
-						if view.cursor.x + app.viewport.width - 1 <= line.len {
-							perfect_index++
-						}
-						view.cursor.move_to_x(line, perfect_index, view.tabsize)
-					} else {
-						view.cursor.move_down_buffer(view.visible_lines, view.row_offset,
-							view.tabsize)
-					}
-
-					// update viewport offset
-					view.update_offset(buf.buffer)
-				}
-				.k, .up {
-					relative_y := view.cursor.y - view.row_offset
-					cur_wrap := util.char_count_expanded_tabs(view.visible_lines[relative_y]#[..view.cursor.x],
-						view.tabsize) / app.viewport.width
-					if cur_wrap == 0 {
-						// line above is NOT the first line
-						if view.cursor.y - 1 > 0 {
-							line := view.visible_lines[relative_y - 1]
-
-							mut total_wraps := 0
-							if line.len != 0 {
-								total_wraps = util.char_count_expanded_tabs(line, view.tabsize) / app.viewport.width
-							}
-							if total_wraps > 0 {
-								view.cursor.move_up_buffer(view.visible_lines, view.row_offset,
-									view.tabsize)
-								mut index := total_wraps * app.viewport.width + view.cursor.x
-								perfect_index := util.expand_tabs_to(line#[..index - 1],
-									index - 1, view.tabsize)
-								view.cursor.move_to_x(view.visible_lines[view.cursor.y - view.row_offset],
-									perfect_index, view.tabsize)
-							} else {
-								view.cursor.move_up_buffer(view.visible_lines, view.row_offset,
-									view.tabsize)
-							}
-						} else {
-							view.cursor.move_up_buffer(view.visible_lines, view.row_offset,
-								view.tabsize)
-						}
-					} else {
-						line := view.visible_lines[relative_y]
-						index := math.max(cur_wrap * app.viewport.width + view.cursor.desired_col,
-							view.cursor.x)
-						next_index := util.expand_tabs_to(line#[..index - app.viewport.width - 1],
-							index - app.viewport.width - 1, view.tabsize)
-						view.cursor.move_to_x(view.visible_lines[view.cursor.y - view.row_offset],
-							math.min(next_index, view.cursor.desired_col), view.tabsize)
-					}
-
-					// update offset
-					view.update_offset(buf.buffer)
-				}
-				else {}
-			}
-		}
-	}
 	match buf.p_mode {
 		.directory {
 			match mod {
