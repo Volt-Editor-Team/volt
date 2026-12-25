@@ -6,7 +6,6 @@ import fs
 import time
 import math
 import viewport
-import core
 
 pub enum SearchType {
 	file

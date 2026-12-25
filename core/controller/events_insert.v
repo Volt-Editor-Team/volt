@@ -2,7 +2,6 @@ module controller
 
 import os
 import math
-import time
 import events
 import util.constants { Modifier, EventType, KeyCode }
 

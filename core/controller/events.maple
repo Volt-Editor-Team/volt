@@ -1,5 +1,17 @@
 // all default actions
 default&directory&fuzzy = {
+	normal&insert = {
+		key_down = {
+			none = {
+				// cursor movement with arrows
+				right = "move_cursor_right"
+				left = "move_cursor_left"
+				down = "move_cursor_down"
+				up = "move_cursor_up"
+			}
+		}
+	}
+
 	normal = {
 		key_down = {
 			shift = {
@@ -17,19 +29,14 @@ default&directory&fuzzy = {
 				// text edit
 				d = "delete_1"
 				// cursor movement
-				l&right = "move_cursor_right"
-				h&left = "move_cursor_left"
-				j&down = "move_cursor_down"
-				k&up = "move_cursor_up"
+				l = "move_cursor_right"
+				h = "move_cursor_left"
+				j = "move_cursor_down"
+				k = "move_cursor_up"
 			}
 		}
 	}
 
-	insert = {}
-	command = {}
-	menu = {}
-	goto = {}
-	search = {}
 }
 
 directory = {
@@ -50,7 +57,14 @@ fuzzy = {
 		key_down = {
 			none = {
 				escape = "close_temp_context"
-				tab = "directory_fuzzy_from_temp_line"
+				tab = "directory_fuzzy_from_temp"
+				backtick = "toggle_fuzzy_mode"
+				o = "file_fuzzy_from_temp_line"
+				comma = "select_path_from_temp"
+				enter = "open_selected_paths_from_temp"
+			}
+			shift = {
+				tab = "parent_directory_fuzzy_from_temp"
 			}
 		}
 	}
